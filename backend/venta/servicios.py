@@ -2,7 +2,6 @@
 
 from collections import Counter
 from django.db import transaction
-from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from choices import CanalVenta, MedioPago
@@ -36,8 +35,10 @@ def crear_venta(vendedor, tienda, items, medio_pago, monto_recibido=None):
         total=0,
         medio_pago=medio_pago,
         canal=CanalVenta.CAJA,
-        numero_ticket=f"CAJA-{timezone.localtime().strftime('%Y%m%d%H%M%S')}",
     )
+    # El ticket sale del id de la venta, que la base de datos nunca repite. Con la fecha y hora,
+    # dos cajas que cobraban en el mismo segundo recibían el mismo número.
+    venta.numero_ticket = f"CAJA-{venta.id:08d}"
 
     detalles = DetalleVenta.objects.bulk_create(
         DetalleVenta(
@@ -50,7 +51,7 @@ def crear_venta(vendedor, tienda, items, medio_pago, monto_recibido=None):
         if monto_recibido is not None and monto_recibido < venta.total:
             raise ValidationError({"monto_recibido": "El monto recibido no cubre el total de la venta."})
         venta.monto_recibido = monto_recibido
-    venta.save(update_fields=["total", "monto_recibido"])
+    venta.save(update_fields=["numero_ticket", "total", "monto_recibido"])
 
     # Descontar stock
     inventario.descontar(

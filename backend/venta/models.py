@@ -25,7 +25,8 @@ class Venta(models.Model):
     fecha = models.DateTimeField(default=timezone.now, db_index=True)
     total = models.DecimalField(max_digits=10, decimal_places=2)
     medio_pago = models.CharField(max_length=10, choices=MedioPago.choices)
-    numero_ticket = models.CharField(max_length=20, blank=True, null=True)
+    # HU12: único en la base de datos. Los NULL no chocan entre sí, así que una venta puede no tener ticket.
+    numero_ticket = models.CharField(max_length=20, blank=True, null=True, unique=True)
     monto_recibido = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True, help_text="Efectivo que entregó el cliente"
     )
