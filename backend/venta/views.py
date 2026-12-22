@@ -60,9 +60,11 @@ class VentaViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
+        # El id desempata las ventas con la misma fecha; sin él, una venta podía repetirse o
+        # faltar al pasar de página en el historial.
         queryset = Venta.objects.select_related("vendedor", "tienda", "pedido__cliente").prefetch_related(
             "detalles__producto", "detalles__devoluciones"
-        )
+        ).order_by("-fecha", "-id")
 
         if user.rol == Rol.VENDEDOR:
             queryset = queryset.filter(tienda=user.tienda)

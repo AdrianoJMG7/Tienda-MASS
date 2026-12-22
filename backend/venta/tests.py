@@ -146,6 +146,27 @@ class TicketCajaTests(APITestCase):
         self.assertIn("numero_ticket", respuesta.json())
 
 
+class OrdenVentasTests(APITestCase):
+    """HU12: el historial de ventas tiene un orden fijo aunque dos ventas compartan la fecha."""
+
+    def test_ventas_con_la_misma_fecha_se_ordenan_por_id(self):
+        tienda = Tienda.objects.create(codigo="T-001", nombre="Tienda Central", distrito="Miraflores", direccion="Av. 1")
+        vendedor = get_user_model().objects.create_user(
+            email="vendedor@test.com", nombre="Vendedor Test", password="Test1234", rol=Rol.VENDEDOR, tienda=tienda
+        )
+        fecha = timezone.now()
+        ventas = [
+            Venta.objects.create(tienda=tienda, vendedor=vendedor, total=1, medio_pago="tarjeta", fecha=fecha)
+            for _ in range(3)
+        ]
+        Venta.objects.filter(id__in=[v.id for v in ventas]).update(fecha=fecha)
+        self.client.force_authenticate(user=vendedor)
+
+        ids = [v["id"] for v in self.client.get("/api/ventas/ventas/").json()["results"]]
+
+        self.assertEqual(ids, sorted((v.id for v in ventas), reverse=True))
+
+
 class NuevoTicketTests(APITestCase):
     """HU12: cómo la migración 0004 renombra un ticket repetido."""
 
