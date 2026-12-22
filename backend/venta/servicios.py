@@ -26,9 +26,6 @@ def crear_venta(vendedor, tienda, items, medio_pago, monto_recibido=None):
     if faltan := [i for i in cantidades if i not in productos]:
         raise ValidationError({"items": f"Algunos productos ya no están disponibles en el catálogo: {faltan}."})
 
-    # Verificar stock disponible en la tienda
-    inventario.verificar_stock(tienda, [(productos[pid], cantidad) for pid, cantidad in cantidades.items()])
-
     venta = Venta.objects.create(
         tienda=tienda,
         vendedor=vendedor,
@@ -53,7 +50,8 @@ def crear_venta(vendedor, tienda, items, medio_pago, monto_recibido=None):
         venta.monto_recibido = monto_recibido
     venta.save(update_fields=["numero_ticket", "total", "monto_recibido"])
 
-    # Descontar stock
+    # El descuento solo resta si alcanza (UPDATE con condición), así que también es la verificación
+    # de stock; si algo falta lanza StockInsuficiente y se revierte toda la venta.
     inventario.descontar(
         tienda, [(productos[pid], cantidad) for pid, cantidad in cantidades.items()],
         usuario=vendedor, referencia=f"Venta {venta.numero_ticket}",

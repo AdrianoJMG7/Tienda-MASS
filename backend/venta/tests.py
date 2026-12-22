@@ -109,6 +109,24 @@ class TicketCajaTests(APITestCase):
             self.vendedor, self.tienda, [{"producto": self.producto.id, "cantidad": 1}], "tarjeta"
         )
 
+    def test_sin_stock_suficiente_no_queda_nada_registrado(self):
+        # La leche alcanza y el yogurt no: no debe quedar la venta ni descontarse la leche.
+        yogurt = Producto.objects.create(
+            nombre="Yogurt", marca="Gloria", codigo_barras="1234567890124", categoria=self.producto.categoria, precio="6.50"
+        )
+        Stock.objects.create(tienda=self.tienda, producto=yogurt, cantidad=1)
+        self.client.force_authenticate(user=self.vendedor)
+        datos = {"medio_pago": "tarjeta", "items": [
+            {"producto": self.producto.id, "cantidad": 2}, {"producto": yogurt.id, "cantidad": 3},
+        ]}
+
+        respuesta = self.client.post("/api/ventas/ventas/crear/", datos, format="json")
+
+        self.assertEqual(respuesta.status_code, status.HTTP_409_CONFLICT)
+        self.assertFalse(Venta.objects.exists())
+        self.assertEqual(Stock.objects.get(producto=self.producto).cantidad, 10)
+        self.assertEqual(Stock.objects.get(producto=yogurt).cantidad, 1)
+
     def test_dos_ventas_en_el_mismo_segundo_tienen_tickets_distintos(self):
         # Se congela el reloj: con el formato anterior (fecha y hora) ambas ventas tendrían el mismo ticket.
         mismo_segundo = datetime(2026, 11, 4, 15, 30, 0, tzinfo=ZoneInfo("America/Lima"))
