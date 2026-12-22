@@ -62,6 +62,32 @@ class VentaTests(APITestCase):
         self.assertEqual(Venta.objects.count(), 1)
         self.assertEqual(Venta.objects.first().numero_ticket, "T-001-12345")
 
+    def test_la_venta_queda_en_la_tienda_del_vendedor(self):
+        otra = Tienda.objects.create(codigo="T-009", nombre="Otra", distrito="Comas", direccion="Av. 9")
+        datos = {"tienda": otra.id, "total": "11.00", "medio_pago": "efectivo", "numero_ticket": "T-001-1"}
+        respuesta = self.client.post("/api/ventas/ventas/", datos, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
+        venta = Venta.objects.get()
+        self.assertEqual((venta.tienda, venta.vendedor), (self.tienda, self.vendedor))
+
+    def test_no_acepta_tickets_reservados_para_el_sistema(self):
+        for ticket in ("CAJA-00000001", "web-ABC123"):
+            datos = {"total": "11.00", "medio_pago": "efectivo", "numero_ticket": ticket}
+            respuesta = self.client.post("/api/ventas/ventas/", datos, format="json")
+            self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST, ticket)
+            self.assertIn("numero_ticket", respuesta.json())
+        self.assertFalse(Venta.objects.exists())
+
+    def test_solo_los_vendedores_registran_ventas(self):
+        cliente = get_user_model().objects.create_user(
+            email="cliente@test.com", nombre="Cliente", password="Test1234", rol=Rol.CLIENTE
+        )
+        self.client.force_authenticate(user=cliente)
+        datos = {"total": "11.00", "medio_pago": "efectivo", "numero_ticket": "T-001-2"}
+        respuesta = self.client.post("/api/ventas/ventas/", datos, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(Venta.objects.exists())
+
 
 class TicketCajaTests(APITestCase):
     """HU12: cada venta en caja recibe un número de ticket que no se repite."""

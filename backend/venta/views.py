@@ -54,7 +54,7 @@ class VentaViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "head", "options"]
 
     def get_permissions(self):
-        if self.action in ("crear", "resumen", "exportar", "devolver"):
+        if self.action in ("create", "crear", "resumen", "exportar", "devolver"):
             return [EsVendedor()]
         return super().get_permissions()
 
@@ -72,6 +72,10 @@ class VentaViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "exportar"):
             queryset = self._filtrar(queryset)
         return queryset
+
+    def perform_create(self, serializer):
+        # Una venta registrada a mano queda en la tienda del vendedor que la registra.
+        serializer.save(tienda=self.request.user.tienda, vendedor=self.request.user)
 
     def _filtrar(self, queryset):
         p = self.request.query_params

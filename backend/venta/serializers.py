@@ -85,7 +85,14 @@ class VentaSerializer(serializers.ModelSerializer):
             "estado_nombre",
         ]
         # Las ventas web solo nacen al entregar un pedido (HU10), no se crean a mano.
-        read_only_fields = ["fecha", "canal", "pedido", "monto_recibido"]
+        # La tienda y el vendedor salen siempre del usuario con sesión, nunca del navegador.
+        read_only_fields = ["tienda", "vendedor", "fecha", "canal", "pedido", "monto_recibido"]
+
+    def validate_numero_ticket(self, valor):
+        """HU12: CAJA- y WEB- los asigna el sistema; a mano chocarían con una venta futura."""
+        if valor and valor.upper().startswith(("CAJA-", "WEB-")):
+            raise serializers.ValidationError("Los tickets CAJA- y WEB- los asigna el sistema.")
+        return valor
 
     def get_vuelto(self, obj):
         """HU12: vuelto de un pago en efectivo en caja."""
