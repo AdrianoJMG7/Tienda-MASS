@@ -67,6 +67,15 @@ class PedidoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.L
                 queryset = queryset.order_by("creado")
         return queryset
 
+    def _liberar_vencidos_de_mi_tienda(self):
+        """HU09: el vendedor no debe ver como pendientes pedidos que ya vencieron."""
+        if self.request.user.rol == Rol.VENDEDOR and self.request.user.tienda_id:
+            servicios.liberar_vencidos(tienda=self.request.user.tienda)
+
+    def list(self, request, *args, **kwargs):
+        self._liberar_vencidos_de_mi_tienda()
+        return super().list(request, *args, **kwargs)
+
     def _responder(self, pedido):
         return Response(self.get_serializer(self.get_queryset().get(pk=pedido.pk)).data)
 
@@ -118,6 +127,7 @@ class PedidoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.L
     @action(detail=False)
     def conteos(self, request):
         """HU10: cuántos pedidos hay en cada estado en la tienda del vendedor."""
+        self._liberar_vencidos_de_mi_tienda()
         filas = Pedido.objects.filter(tienda=request.user.tienda).values("estado").annotate(total=Count("id"))
         conteos = {estado.value: 0 for estado in EstadoPedido}
         conteos.update({fila["estado"]: fila["total"] for fila in filas})

@@ -49,13 +49,22 @@ def _bloquear(pedido):
     return Pedido.objects.select_for_update().select_related("tienda", "cliente").get(pk=pedido.pk)
 
 
-@transaction.atomic
 def crear_pedido(cliente, tienda, items, medio_pago):
     """HU08 y HU09: confirma un pedido para recoger y reserva su stock.
 
     items: lista de {"producto": id, "cantidad": n}. Los precios los fija el servidor con el
     precio vigente (oferta incluida); nunca se toman del navegador.
     """
+    # HU09: antes de reservar se devuelve a la tienda lo que tenían apartado sus pedidos vencidos.
+    # Va fuera de la transacción del pedido: si la reserva fallara por falta de stock, el rollback
+    # también desharía estas cancelaciones. Cada una se confirma en su propia transacción.
+    liberar_vencidos(tienda=tienda)
+    return _reservar_pedido(cliente, tienda, items, medio_pago)
+
+
+@transaction.atomic
+def _reservar_pedido(cliente, tienda, items, medio_pago):
+    """Crea el pedido y reserva su stock; si algo falla no queda nada guardado."""
     if not tienda.activa:
         raise ValidationError({"tienda": "Esta tienda no está recibiendo pedidos. Elige otra."})
 
@@ -180,12 +189,17 @@ def cancelar(pedido, por, motivo, usuario=None):
     return pedido
 
 
-def liberar_vencidos(ahora=None):
-    """HU09: cancela los pedidos no recogidos a tiempo y libera su stock. Devuelve cuántos fueron."""
+def liberar_vencidos(ahora=None, tienda=None):
+    """HU09: cancela los pedidos no recogidos a tiempo y libera su stock. Devuelve cuántos fueron.
+
+    Con tienda, solo revisa los pedidos de esa tienda; sin ella, los de todas (comando liberar_reservas).
+    """
     ahora = ahora or timezone.now()
     vencidos = Pedido.objects.filter(vence_en__lt=ahora).exclude(
         estado__in=[EstadoPedido.ENTREGADO, EstadoPedido.CANCELADO]
     )
+    if tienda is not None:
+        vencidos = vencidos.filter(tienda=tienda)
     motivo = f"No se recogió en {settings.MASS_HORAS_RECOJO} horas."
     total = 0
     for pedido in vencidos:

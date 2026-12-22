@@ -120,6 +120,17 @@ npm run dev
 
 Abre http://localhost:5173. En desarrollo Vite reenvía `/api` y `/media` a Django (puerto 8000). Al desplegar, se define `VITE_API_URL` con la URL de la API.
 
+### Liberar reservas vencidas (HU09)
+
+Un pedido que no se recoge en 48 horas (`MASS_HORAS_RECOJO`) se cancela y devuelve su stock a la tienda. La API ya lo hace sola con los pedidos de una tienda cuando esa tienda recibe un pedido nuevo y cuando su vendedor abre la lista o los conteos de pedidos. Para que las tiendas sin movimiento también liberen su stock, conviene correr el comando cada 15 minutos:
+
+```bash
+python manage.py liberar_reservas
+```
+
+- **Render:** crear un *Cron Job* con el mismo repositorio, directorio raíz `backend`, las mismas variables de entorno que el servicio web, la programación `*/15 * * * *` y el comando `python manage.py liberar_reservas`.
+- **Windows (local):** en el Programador de tareas, una tarea que se repita cada 15 minutos y ejecute `backend\.venv\Scripts\python.exe manage.py liberar_reservas` con `backend` como carpeta de inicio.
+
 ## Cuentas demo
 
 Todas usan la contraseña `Demo1234!`. Los correos usan el dominio reservado `mass.test`, que no recibe correo real.

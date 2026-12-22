@@ -277,6 +277,73 @@ class ReservaStockTests(BaseAtencion):
         self.assertEqual((stock.cantidad, stock.reservado), (9, 1))
 
 
+class LiberarVencidosAlPedirTests(BaseAtencion):
+    """HU09: los pedidos vencidos de una tienda liberan su stock sin esperar al comando programado."""
+
+    def vencer(self, *ids):
+        Pedido.objects.filter(id__in=ids).update(vence_en=timezone.now() - timedelta(hours=1))
+
+    def test_un_pedido_nuevo_libera_los_vencidos_de_su_tienda(self):
+        # El pedido vencido aparta toda la leche; sin liberarlo, el nuevo pedido no alcanzaría.
+        vencido_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 10}])
+        self.vencer(vencido_id)
+
+        nuevo_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 4}])
+
+        vencido = Pedido.objects.get(id=vencido_id)
+        self.assertEqual((vencido.estado, vencido.cancelado_por), ("cancelado", "sistema"))
+        self.assertEqual(Pedido.objects.get(id=nuevo_id).estado, "recibido")
+        stock = self.stock(self.leche)
+        self.assertEqual((stock.cantidad, stock.reservado), (6, 4))
+
+    def test_no_toca_pedidos_vigentes_ni_de_otras_tiendas(self):
+        vigente_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 3}])
+        Stock.objects.filter(tienda=self.otra_tienda, producto=self.leche).update(cantidad=5)
+        self.client.force_authenticate(user=self.cliente)
+        respuesta = self.client.post(
+            self.url, {"tienda": self.otra_tienda.id, "medio_pago": "efectivo",
+                       "items": [{"producto": self.leche.id, "cantidad": 2}]}, format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
+        otra_id = respuesta.json()["id"]
+        self.vencer(otra_id)
+
+        self.pedido_de([{"producto": self.leche.id, "cantidad": 1}])
+
+        self.assertEqual(Pedido.objects.get(id=vigente_id).estado, "recibido")
+        self.assertEqual(Pedido.objects.get(id=otra_id).estado, "recibido")
+        self.assertEqual(self.stock(self.leche, self.otra_tienda).reservado, 2)
+        self.assertEqual(self.stock(self.leche).reservado, 4)
+
+    def test_la_liberacion_se_mantiene_aunque_el_pedido_nuevo_falle(self):
+        vencido_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 5}])
+        self.vencer(vencido_id)
+
+        self.client.force_authenticate(user=self.cliente)
+        respuesta = self.client.post(
+            self.url, {"tienda": self.tienda.id, "medio_pago": "efectivo",
+                       "items": [{"producto": self.leche.id, "cantidad": 11}]}, format="json",
+        )
+
+        self.assertEqual(respuesta.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(Pedido.objects.get(id=vencido_id).estado, "cancelado")
+        self.assertEqual(self.stock(self.leche).reservado, 0)
+
+    def test_la_lista_y_los_conteos_del_vendedor_liberan_los_vencidos(self):
+        vencido_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 2}])
+        self.vencer(vencido_id)
+
+        conteos = self.client.get(reverse("pedido-conteos")).json()
+        self.assertEqual((conteos["recibido"], conteos["cancelado"]), (0, 1))
+
+        otro_id, _ = self.pedido_de([{"producto": self.leche.id, "cantidad": 1}])
+        self.vencer(otro_id)
+        respuesta = self.client.get(self.url, {"estado": "recibido"})
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertEqual(respuesta.json()["count"], 0)
+        self.assertEqual(self.stock(self.leche).reservado, 0)
+
+
 class AtencionPedidosTests(BaseAtencion):
     """HU10: el vendedor gestiona los pedidos online de su tienda."""
 
