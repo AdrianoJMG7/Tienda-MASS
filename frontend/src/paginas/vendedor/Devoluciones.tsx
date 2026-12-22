@@ -112,7 +112,7 @@ export default function Devoluciones() {
     setBuscando(true);
     try {
       const { results } = await api<Paginado<Venta>>(conFiltros("/ventas/ventas/", { q: ticket.trim(), page_size: 10 }));
-      const exacta = results.find((v) => v.numero_ticket.toLowerCase() === ticket.trim().toLowerCase());
+      const exacta = results.find((v) => v.numero_ticket?.toLowerCase() === ticket.trim().toLowerCase());
       if (exacta || results.length === 1) setVenta(exacta ?? results[0]);
       else if (results.length > 1) setOpciones(results);
       else setError("No encontramos ventas con ese ticket en tu tienda.");

@@ -213,7 +213,7 @@ export interface Venta {
   total: number;
   medio_pago: MedioPago;
   medio_pago_display: string;
-  numero_ticket: string;
+  numero_ticket: string | null; // Puede faltar en ventas antiguas o creadas sin ticket.
   canal: "caja" | "web";
   canal_display: string;
   detalles: DetalleVenta[];

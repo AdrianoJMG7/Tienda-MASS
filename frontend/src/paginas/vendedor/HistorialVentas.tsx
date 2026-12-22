@@ -91,7 +91,7 @@ function DetalleVenta({ venta, alCerrar }: { venta: Venta; alCerrar: () => void 
         {venta.vuelto != null && <div><dt>Vuelto:</dt><dd>{soles(venta.vuelto)}</dd></div>}
       </dl>
       <div className="acciones-dialogo">
-        {venta.estado !== "devuelta" && (
+        {venta.estado !== "devuelta" && venta.numero_ticket && (
           <Link to={`/vendedor/devoluciones?ticket=${encodeURIComponent(venta.numero_ticket)}`} className="boton-contorno pequeno">
             <Icono nombre="devolver" tamano={18} /> Devolver
           </Link>
