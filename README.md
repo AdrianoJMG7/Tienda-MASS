@@ -1,10 +1,23 @@
 # Mass
 
+[![CI](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml)
+
 Página web responsiva de compra online con recojo en tienda, ventas en caja e inventario por tienda, con tres roles: administrador, vendedor y cliente.
 
 > **Propuesta académica con datos simulados.** El proyecto se presenta como propuesta a Tiendas Mass (InRetail) y usa su nombre y colores para la demo, pero no es el sitio oficial ni está afiliado a la empresa, y no contiene información interna. Las tiendas, personas, marcas de productos y cifras son ficticias.
 
 Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
+
+## Aspectos técnicos
+
+- **Reserva de stock sin sobreventa.** Reservar y descontar usan un `UPDATE ... WHERE cantidad >= n` que la base de datos ejecuta de forma atómica: si dos pedidos compiten por la última unidad, solo uno actualiza la fila y el otro recibe un 409. Todo va en una transacción, así que si un producto no alcanza no se reserva ninguno (`backend/inventario/servicios.py`).
+- **JWT con renovación e invalidación.** El token de acceso dura 30 minutos y el de renovación 7 días; cada renovación entrega un `refresh` nuevo e invalida el anterior (`ROTATE_REFRESH_TOKENS` y `BLACKLIST_AFTER_ROTATION`). El logout y el cambio de contraseña también invalidan tokens, y el frontend renueva el token y repite la petición cuando recibe un 401 (`frontend/src/api.ts`).
+- **Integración continua con PostgreSQL.** GitHub Actions levanta PostgreSQL 16 como servicio, comprueba que no falten migraciones y corre las pruebas del backend; en paralelo ejecuta el lint y la compilación del frontend (`.github/workflows/ci.yml`).
+- **Exportación a Excel y PDF.** El panel de reportes se descarga con los mismos filtros en Excel (openpyxl, con formato de soles) o en PDF (ReportLab) (`backend/reporte/exportar.py`).
+- **Contraseñas con bcrypt** (`BCryptSHA256PasswordHasher`).
+- **Lectura de códigos** con la cámara (`@zxing/browser`, pantalla Escáner) o con un lector USB en Caja.
+- **PWA instalable** con `vite-plugin-pwa`; el service worker se actualiza solo.
+- **API documentada con OpenAPI** (drf-spectacular) en `/api/docs/`.
 
 ## Avance
 
