@@ -41,7 +41,7 @@ Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
 | HU16 | Panel de ventas y pedidos: ventas por tienda y canal con ticket promedio, pedidos por estado, tiempo de preparación y productos más vendidos, filtrable por periodo y tienda | Hecho |
 | HU17 | Exportar reportes a Excel o PDF respetando los filtros del panel | Hecho |
 | HU18 | Simular operación y validar usabilidad: script de 1 mes de datos (ventas, pedidos, ingresos, mermas), protocolo de pruebas para 6 usuarios, reporte PDF con tablas de tiempo por tarea | Hecho |
-| HU19 | Verificar diseño responsivo y PWA: diseño adaptable (360, 768, 1280px), puntaje Lighthouse 90+, instalable como PWA | Hecho |
+| HU19 | Verificar diseño responsivo y PWA: diseño adaptable (360, 768, 1280px), puntaje Lighthouse 90+ (medido el 23/12/2026 en escritorio: rendimiento 100, accesibilidad 100, buenas prácticas 96), instalable como PWA | Hecho |
 | HU20 | Preparar demo y presentación para Mass: cuentas demo, API documentada, video demo y presentación | Hecho |
 
 ## Tecnologías
