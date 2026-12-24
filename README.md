@@ -133,14 +133,15 @@ python manage.py liberar_reservas
 
 ## Cuentas demo
 
-Todas usan la contraseña `Demo1234!`. Los correos usan el dominio reservado `mass.test`, que no recibe correo real.
+Las crea `python manage.py cargar_demo`. Los correos usan el dominio reservado `mass.test`, que no recibe correo real.
 
-| Rol | Email | Tienda |
-|---|---|---|
-| Administradora (Patricia) | admin@mass.test | Todas |
-| Vendedor (Luis) | luis@mass.test | T-003 Los Olivos |
-| Vendedores | vendedor.t001@mass.test … vendedor.t005@mass.test | T-001, T-002, T-004, T-005 |
-| Cliente (Rocío) | rocio@correo.pe | — |
+| Rol | Email | Contraseña | Tienda |
+|---|---|---|---|
+| Administrador | admin@mass.test | `Admin1234` | Todas |
+| Vendedores | vendedor1@mass.test, vendedor2@mass.test, vendedor3@mass.test | `Vendedor1234` | T-001 Mass Miraflores, T-002 Mass San Isidro y T-003 Mass Surco |
+| Cliente | cliente@mass.test | `Cliente1234` | — |
+
+Las tiendas T-004 Mass La Molina y T-005 Mass San Miguel no tienen vendedor; se le asigna uno desde la pantalla Vendedores.
 
 ## API
 
@@ -242,13 +243,7 @@ El proyecto está configurado como PWA con `vite-plugin-pwa`.
 ## HU20 - Preparar demo y presentación para Mass
 
 ### Cuentas Demo
-Las cuentas demo se generan con `python manage.py cargar_demo`:
-
-| Rol | Email | Contraseña | Tienda |
-|---|---|---|---|
-| Administradora | admin@mass.test | Demo1234! | Todas |
-| Vendedor | luis@mass.test | Demo1234! | T-003 Los Olivos |
-| Cliente | rocio@correo.pe | Demo1234! | — |
+Ver [Cuentas demo](#cuentas-demo).
 
 ### API Documentada
 La documentación interactiva está disponible en:

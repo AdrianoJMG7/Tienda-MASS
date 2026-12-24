@@ -25,7 +25,7 @@ Total: 6 usuarios
 1. **Iniciar sesión como admin**
    - URL: http://localhost:5173/login
    - Email: admin@mass.test
-   - Contraseña: Demo1234!
+   - Contraseña: Admin1234
    - Tiempo esperado: < 30 segundos
 
 2. **Ver reportes de ventas**
@@ -73,8 +73,8 @@ Total: 6 usuarios
 
 1. **Iniciar sesión como vendedor**
    - URL: http://localhost:5173/login
-   - Email: luis@mass.test (u otro vendedor)
-   - Contraseña: Demo1234!
+   - Email: vendedor1@mass.test (o vendedor2, vendedor3)
+   - Contraseña: Vendedor1234
    - Tiempo esperado: < 30 segundos
 
 2. **Ver pedidos online recibidos**
@@ -138,8 +138,8 @@ Total: 6 usuarios
 
 1. **Iniciar sesión como cliente**
    - URL: http://localhost:5173/login
-   - Email: rocio@correo.pe (u otro cliente)
-   - Contraseña: Demo1234!
+   - Email: cliente@mass.test (u otra cuenta de cliente creada en el registro)
+   - Contraseña: Cliente1234
    - Tiempo esperado: < 30 segundos
 
 2. **Ver tienda y seleccionar una**
