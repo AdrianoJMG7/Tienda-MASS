@@ -41,25 +41,30 @@ Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
 ```
 MASS/
 ├── backend/
-│   ├── config/      configuración y rutas
-│   ├── core/        roles, permisos, inicio por rol y comando cargar_demo
-│   ├── cuentas/     usuario, registro, login, logout (HU02, HU03) y vendedores (HU04)
-│   ├── tiendas/     tiendas (HU04)
-│   ├── catalogo/    categorías, productos, ofertas, historial de precios y cargar_catalogo (HU05, HU06)
-│   ├── inventario/  stock por tienda y cargar_stock (HU09, HU12)
-│   ├── pedidos/     pedidos para recoger, código de recojo, correo (HU08) y gestión (HU10, HU11)
-│   ├── venta/       ventas en caja con descuento de stock (HU12)
-│   └── reporte/     panel de ventas y pedidos, exportación y simular_ventas (HU16, HU17)
+│   ├── config/      configuración, rutas y paginación
+│   ├── choices.py   opciones compartidas (medios de pago, estados del pedido, canal de venta)
+│   ├── usuarios/    usuario, registro, login, logout y sesiones (HU02, HU03); vendedores (HU04); cargar_demo
+│   ├── tienda/      tiendas y meta mensual (HU04)
+│   ├── categoria/   categorías (HU05)
+│   ├── producto/    productos, ofertas, historial de precios, favoritos y cargar_catalogo (HU05, HU06)
+│   ├── inventario/  stock por tienda, reservas, ingresos, mermas, ajustes y cargar_stock (HU09, HU14, HU15)
+│   ├── pedido/      pedidos para recoger, código de recojo, correos y liberar_reservas (HU08 a HU11)
+│   ├── venta/       ventas en caja, cierre de caja y devoluciones (HU12)
+│   └── reporte/     panel, exportación a Excel y PDF, reporte de usabilidad y simular_ventas (HU16 a HU18)
 └── frontend/
     └── src/
         ├── api.ts         cliente HTTP con JWT y renovación del token
         ├── auth.tsx       sesión del usuario
         ├── carrito.tsx    carrito guardado en el navegador (HU07)
-        ├── componentes/   logo, campos, diálogo, paginación
-        └── paginas/       Ingresar, Registro, Privacidad, InicioRol
-            ├── admin/     Tiendas, Vendedores, Productos, Ofertas, Categorías, Reportes
-            ├── tienda/    Catálogo, Carrito, Confirmar, PedidoConfirmado, MisPedidos
-            └── vendedor/  PedidosTienda, Caja
+        ├── favoritos.tsx  favoritos del cliente
+        ├── ventaCaja.tsx  venta en curso de la caja (HU12)
+        ├── componentes/   logo, campos, diálogos, paginación, tarjetas de producto, comprobante, minicarrito
+        └── paginas/       Ingresar, Registro, Privacidad
+            ├── admin/     Inicio, Tiendas, Vendedores, Productos, Ofertas, Categorías, Reportes, Reporte de usabilidad
+            ├── cuenta/    Mis datos, Medio de pago preferido, Mis favoritos
+            ├── tienda/    Elegir tienda, Catálogo, Detalle de producto, Carrito, Confirmar, Pedido confirmado, Mis pedidos
+            └── vendedor/  Inicio, Pedidos de la tienda, Caja, Cierre de caja, Inventario, Escáner, Historial de ventas,
+                           Devoluciones, Reportes, Mi perfil
 ```
 
 ## Pantallas del administrador
