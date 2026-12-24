@@ -113,7 +113,6 @@ python manage.py migrate
 python manage.py cargar_demo     # 5 tiendas, cuentas demo, 800 productos y su stock
 python manage.py simular_ventas  # 30 días de ventas, pedidos, ingresos y mermas para los reportes (opcional: --dias 90)
 python manage.py runserver
-python manage.py simular_ventas --dias 30
 ```
 
 **Frontend** (en `frontend/`, en otra terminal):
@@ -198,11 +197,22 @@ Cada app monta su router bajo su propio prefijo, por eso la mayoría de rutas re
 ## Pruebas
 
 ```bash
-cd backend && python manage.py test      # 50 pruebas de HU02 a HU08
+cd backend && python manage.py test      # 140 pruebas
 cd frontend && npm run lint && npm run build
 ```
 
-GitHub Actions ejecuta lo mismo en cada pull request (`.github/workflows/ci.yml`).
+| App | Pruebas |
+|---|---|
+| `usuarios` | 23 |
+| `tienda` | 2 |
+| `categoria` | 2 |
+| `producto` | 24 |
+| `inventario` | 11 |
+| `pedido` | 32 |
+| `venta` | 36 |
+| `reporte` | 10 |
+
+GitHub Actions (`.github/workflows/ci.yml`) ejecuta lo mismo en cada pull request y en cada push a `main`: las pruebas del backend sobre PostgreSQL 16, la revisión de migraciones pendientes (`makemigrations --check`), el lint y la compilación del frontend.
 
 ## Pruebas de Usabilidad (HU18)
 
@@ -222,8 +232,6 @@ El proyecto incluye un protocolo de pruebas de usabilidad para validar que el si
 - Tiempo promedio por tarea
 - Tasa de completación por tarea
 - Tabla detallada por usuario
-
-GitHub Actions ejecuta lo mismo en cada pull request (`.github/workflows/ci.yml`).
 
 ## HU19 - Verificar diseño responsivo y PWA
 
