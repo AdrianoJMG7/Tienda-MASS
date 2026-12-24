@@ -40,7 +40,7 @@ Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
 | HU15 | Registrar ingresos y mermas: ingreso con cantidad y vencimiento, merma con motivo (vencido/dañado), historial de movimientos | Hecho |
 | HU16 | Panel de ventas y pedidos: ventas por tienda y canal con ticket promedio, pedidos por estado, tiempo de preparación y productos más vendidos, filtrable por periodo y tienda | Hecho |
 | HU17 | Exportar reportes a Excel o PDF respetando los filtros del panel | Hecho |
-| HU18 | Simular operación y validar usabilidad: script de 1 mes de datos (ventas, pedidos, ingresos, mermas), protocolo de pruebas para 6 usuarios, reporte PDF con gráficos de tiempo por tarea | Hecho |
+| HU18 | Simular operación y validar usabilidad: script de 1 mes de datos (ventas, pedidos, ingresos, mermas), protocolo de pruebas para 6 usuarios, reporte PDF con tablas de tiempo por tarea | Hecho |
 | HU19 | Verificar diseño responsivo y PWA: diseño adaptable (360, 768, 1280px), puntaje Lighthouse 90+, instalable como PWA | Hecho |
 | HU20 | Preparar demo y presentación para Mass: cuentas demo, API documentada, video demo y presentación | Hecho |
 
@@ -227,82 +227,29 @@ cd frontend && npm run lint && npm run build
 
 GitHub Actions (`.github/workflows/ci.yml`) ejecuta lo mismo en cada pull request y en cada push a `main`: las pruebas del backend sobre PostgreSQL 16, la revisión de migraciones pendientes (`makemigrations --check`), el lint y la compilación del frontend.
 
-## Pruebas de Usabilidad (HU18)
+## Pruebas de usabilidad (HU18)
 
-El proyecto incluye un protocolo de pruebas de usabilidad para validar que el sistema es útil y fácil de usar.
+`PROTOCOLO_USABILIDAD.md` describe las tareas por rol para 6 usuarios (2 por rol) y la hoja de registro.
 
-**Protocolo de pruebas:** Ver `PROTOCOLO_USABILIDAD.md` para las tareas específicas por rol (admin, vendedor, cliente) y la hoja de registro.
+Para generar el reporte:
 
-**Generación de reporte:**
-1. Ejecutar el comando de simulación: `python manage.py simular_ventas --dias 30`
-2. Iniciar sesión como admin y navegar a Reportes
-3. Hacer clic en "Reporte usabilidad"
-4. Ingresar los datos de las pruebas (usuario, rol, tareas con tiempo y completada)
-5. Hacer clic en "Generar PDF" para descargar el reporte con gráficos
+1. `python manage.py simular_ventas` llena 30 días de ventas, pedidos, ingresos y mermas (`--dias` acepta de 1 a 366).
+2. Inicia sesión como administrador, entra a Reportes y abre la pestaña Usabilidad.
+3. Ingresa cada usuario con su rol y, por tarea, el tiempo y si la completó.
+4. "Generar PDF" descarga tablas con el tiempo promedio por rol y por tarea, la tasa de completación por tarea y el detalle por usuario.
 
-**Gráficos incluidos en el reporte:**
-- Tiempo promedio por rol
-- Tiempo promedio por tarea
-- Tasa de completación por tarea
-- Tabla detallada por usuario
+## Diseño responsivo y PWA (HU19)
 
-## HU19 - Verificar diseño responsivo y PWA
+El CSS es mobile first, con quiebres principales en 768 y 1280 px. Para revisarlo, usa el modo adaptable de Chrome (Ctrl+Shift+M) en 360, 768 y 1280 px; la accesibilidad se mide con Lighthouse en DevTools.
 
-### Diseño Responsivo
-El diseño está implementado con CSS mobile-first y se adapta a:
-- **360px**: Celular (base)
-- **768px**: Tablet
-- **1280px**: Computadora
+La PWA se configura con `vite-plugin-pwa`: `npm run build` genera el service worker, que guarda en caché los archivos de la aplicación, y `npm run preview` sirve la versión compilada, que Chrome ofrece instalar.
 
-**Cómo verificar:**
-1. Abre el inspector de Chrome (F12)
-2. Activa el modo de diseño adaptable (Ctrl+Shift+M)
-3. Prueba los tamaños: 360px, 768px y 1280px
-4. Verifica que todas las páginas se vean correctamente en cada tamaño
+## Documentación de la API (HU20)
 
-### Puntaje de Accesibilidad (Lighthouse)
-**Cómo verificar:**
-1. Abre Chrome DevTools (F12)
-2. Ve a la pestaña "Lighthouse"
-3. Selecciona "Accesibilidad"
-4. Ejecuta el análisis
-5. El puntaje debe ser 90 o más
-
-### PWA (Progressive Web App)
-El proyecto está configurado como PWA con `vite-plugin-pwa`.
-
-**Cómo probar la instalación:**
-1. Ejecuta `npm run build` para generar la versión de producción
-2. Ejecuta `npm run preview` para ver la versión compilada
-3. En Chrome móvil, aparecerá el botón "Instalar" en la barra de direcciones
-4. Instala la app y verifica que funcione offline
-
-**En producción:** El service worker se registra automáticamente para permitir acceso offline.
-
-## HU20 - Preparar demo y presentación para Mass
-
-### Cuentas Demo
-Ver [Cuentas demo](#cuentas-demo).
-
-### API Documentada
-La documentación interactiva está disponible en:
 - **Swagger UI:** http://localhost:8000/api/docs/
-- **OpenAPI Schema:** http://localhost:8000/api/schema/
+- **Esquema OpenAPI:** http://localhost:8000/api/schema/
 
-Incluye todos los endpoints con ejemplos de request/response.
-
-### Video Demo y Presentación
-**Sugerencia para el video de 3 minutos:**
-1. **Intro (30s):** Mostrar el caso Mass, las 5 tiendas y los roles
-2. **Cliente (1min):** Registrarse, buscar productos, armar carrito, confirmar pedido, ver "Mis pedidos"
-3. **Vendedor (1min):** Ver pedidos online, preparar y entregar pedido, registrar venta en caja, consultar stock
-4. **Cierre (30s):** Mostrar el panel de reportes como administrador y resumen de funcionalidades
-
-**Presentación para Mass:**
-- Incluir capturas de pantalla de cada rol
-- Mostrar arquitectura: Django REST + React
-- Destacar: diseño responsivo, PWA, accesibilidad (Lighthouse 90+)
-- Aclarar: datos simulados, propuesta académica, no afiliado oficial
+Las cuentas para la demo están en [Cuentas demo](#cuentas-demo).
 
 ## Flujo de trabajo
 
