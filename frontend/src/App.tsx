@@ -140,7 +140,7 @@ function MenuCuenta() {
 
   if (!usuario) {
     return (
-      <Link to="/ingresar" className="cabecera-cuenta">
+      <Link to="/ingresar" className="cabecera-cuenta" aria-label="Ingresar a tu cuenta">
         <Icono nombre="usuario" tamano={22} />
         <span>Ingresar</span>
       </Link>
@@ -280,7 +280,7 @@ function Cabecera() {
         {compra && <Buscador />}
         <div className="cabecera-acciones">
           {compra && (
-            <Link to="/tiendas" className="cabecera-tienda">
+            <Link to="/tiendas" className="cabecera-tienda" aria-label="Elegir tienda de recojo">
               <Icono nombre="ubicacion" tamano={22} />
               <span>
                 <small>Tienda de recojo</small>
