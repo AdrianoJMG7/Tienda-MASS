@@ -19,6 +19,30 @@ Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
 - **PWA instalable** con `vite-plugin-pwa`; el service worker se actualiza solo.
 - **API documentada con OpenAPI** (drf-spectacular) en `/api/docs/`.
 
+## Capturas
+
+Tomadas con los datos de `cargar_demo` y `simular_ventas --dias 30`: los productos, clientes, pedidos y ventas son simulados.
+
+Catálogo de la página de inicio, sin sesión iniciada:
+
+![Catálogo de la página de inicio](docs/capturas/catalogo-inicio.png)
+
+Caja del vendedor de Mass Miraflores con tres productos en la venta actual:
+
+![Caja del vendedor](docs/capturas/caja-vendedor.png)
+
+Pedidos online de la tienda del vendedor, separados por estado:
+
+![Pedidos de la tienda](docs/capturas/pedidos-tienda.png)
+
+Panel de reportes del administrador con las ventas de los últimos 30 días en todas las tiendas:
+
+![Panel de reportes del administrador](docs/capturas/reportes-admin.png)
+
+El catálogo en un celular (390 × 844):
+
+<img src="docs/capturas/catalogo-movil.png" alt="Catálogo en un celular" width="300">
+
 ## Avance
 
 | Historia | Descripción | Estado |
