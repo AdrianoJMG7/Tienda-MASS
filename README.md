@@ -152,34 +152,47 @@ Las tiendas T-004 Mass La Molina y T-005 Mass San Miguel no tienen vendedor; se 
 
 La documentación interactiva está en http://localhost:8000/api/docs/ (Swagger/OpenAPI).
 
+Cada app monta su router bajo su propio prefijo, por eso la mayoría de rutas repite el nombre (por ejemplo `/api/productos/productos/`).
+
 | Método | Ruta | Acceso | Uso |
 |---|---|---|---|
 | POST | `/api/auth/registro/` | Público | Crear cuenta de cliente |
 | POST | `/api/auth/login/` | Público | Devuelve `access`, `refresh` y el usuario con su rol |
-| POST | `/api/auth/refresh/` | Público | Renueva el token |
+| POST | `/api/auth/refresh/` | Público | Renueva el token; el `refresh` usado queda invalidado |
 | POST | `/api/auth/logout/` | Con sesión | Invalida el `refresh` |
-| GET | `/api/auth/yo/` | Con sesión | Datos del usuario |
+| GET, PATCH | `/api/auth/yo/` | Con sesión | Datos del usuario; el cliente los edita desde "Mi cuenta" |
+| POST | `/api/auth/cambiar-password/` | Con sesión | Cambia la contraseña, cierra las demás sesiones y devuelve tokens nuevos |
+| GET | `/api/auth/sesiones/` | Con sesión | Últimos 5 inicios de sesión |
 | GET | `/api/inicio/{admin,vendedor,cliente}/` | Solo ese rol | Menú del rol (403 para los demás) |
-| GET | `/api/tiendas/` | Público | Tiendas activas (el administrador ve todas) |
-| POST, PATCH | `/api/tiendas/` | Administrador | Registrar y editar tiendas; `{"activa": false}` la desactiva |
-| CRUD | `/api/vendedores/` | Administrador | Vendedores; DELETE desactiva la cuenta |
-| CRUD | `/api/categorias/` | Lectura pública | Categorías; solo se eliminan si no tienen productos |
-| GET | `/api/productos/` | Público | Catálogo con filtros `q`, `categoria`, `marca_propia`, `en_oferta`, `precio_min`, `precio_max`, `orden`; con `tienda` agrega `disponible` (y `con_stock`); `ids` para el carrito |
-| POST, PATCH | `/api/productos/` | Administrador | Crear y editar (JSON o multipart con `foto`) |
-| GET | `/api/productos/{id}/historial/` | Administrador | Cambios de precio con fecha y usuario |
-| CRUD | `/api/ofertas/` | Administrador | Ofertas; filtro `estado` = vigente, programada o vencida |
-| POST | `/api/pedidos/` | Cliente | Confirmar pedido `{tienda, medio_pago, items: [{producto, cantidad}]}`; 409 si falta stock |
-| GET | `/api/pedidos/`, `/api/pedidos/{id}/` | Con sesión | El cliente ve los suyos; el vendedor, los de su tienda; el administrador, todos |
-| POST | `/api/pedidos/{id}/cancelar/` | Cliente/Vendedor | Cancelar pedido con motivo; libera el stock reservado |
-| POST | `/api/ventas/crear/` | Vendedor | Registrar venta en caja `{medio_pago, monto_recibido, items: [{producto, cantidad}]}`; descuenta stock |
-| GET | `/api/ventas/` | Vendedor/Admin | Ventas de la tienda (vendedor) o todas (admin) |
+| CRUD | `/api/auth/usuarios/` | Administrador | Vendedores con filtros `q`, `tienda`, `estado`; DELETE desactiva la cuenta |
+| GET | `/api/tiendas/tiendas/` | Público | Tiendas activas (el administrador ve todas) |
+| POST, PATCH | `/api/tiendas/tiendas/` | Administrador | Registrar y editar tiendas; `{"activa": false}` la desactiva |
+| CRUD | `/api/categorias/categorias/` | Lectura pública | Categorías; solo se eliminan si no tienen productos |
+| GET | `/api/productos/productos/` | Público | Catálogo con filtros `q`, `categoria`, `marca`, `marca_propia`, `en_oferta`, `precio_min`, `precio_max`, `orden`; con `tienda` agrega `disponible` (y `con_stock`); `ids` para el carrito |
+| GET | `/api/productos/productos/facetas/` | Público | Opciones de los filtros del catálogo con cuántos productos tiene cada una |
+| POST, PATCH | `/api/productos/productos/` | Administrador | Crear y editar (JSON o multipart con `foto`) |
+| GET | `/api/productos/productos/{id}/historial/` | Administrador | Cambios de precio con fecha y usuario |
+| CRUD | `/api/productos/ofertas/` | Administrador | Ofertas; filtros `producto`, `q` y `estado` = vigente, programada o vencida |
+| GET, POST, DELETE | `/api/productos/favoritos/` | Cliente | Favoritos del cliente; `favoritos/ids/` devuelve solo los ids |
+| POST | `/api/pedidos/pedidos/` | Cliente | Confirmar pedido `{tienda, medio_pago, items: [{producto, cantidad}]}`; 409 si falta stock |
+| GET | `/api/pedidos/pedidos/`, `/api/pedidos/pedidos/{id}/` | Con sesión | El cliente ve los suyos; el vendedor, los de su tienda; el administrador, todos |
+| POST | `/api/pedidos/pedidos/{id}/{preparar,listo,entregar}/` | Vendedor | Avanzar el pedido; `entregar` valida el código de recojo y registra el medio de pago |
+| POST | `/api/pedidos/pedidos/{id}/cancelar/` | Cliente/Vendedor | Cancelar pedido con motivo; libera el stock reservado |
+| GET | `/api/pedidos/pedidos/conteos/` | Vendedor | Pedidos de la tienda por estado |
+| POST | `/api/ventas/ventas/crear/` | Vendedor | Registrar venta en caja `{medio_pago, monto_recibido, items: [{producto, cantidad}]}`; descuenta stock |
+| GET | `/api/ventas/ventas/` | Vendedor/Admin | Ventas de la tienda (vendedor) o todas (admin), con filtros `q`, `desde`, `hasta`, `estado` |
+| GET | `/api/ventas/ventas/{resumen,exportar}/` | Vendedor | Totales de hoy, la semana y el mes; descarga en Excel |
+| POST | `/api/ventas/ventas/{id}/devolver/` | Vendedor | Devolver unidades de una venta |
+| GET, POST | `/api/ventas/cierres/`, `/api/ventas/cierres/turno/` | Vendedor | Resumen del turno y cierre de caja con el efectivo contado |
 | GET | `/api/inventario/inventario/` | Vendedor | Stock de la tienda con filtros `q`, `categoria`, `estado` (bajo_stock, por_vencer) |
 | GET | `/api/inventario/inventario/alertas/` | Vendedor | Alertas de stock bajo y productos por vencer en 7 días |
+| GET | `/api/inventario/inventario/{panel,consulta}/` | Vendedor | Tabla de inventario paginada; producto y stock por código de barras o QR (`codigo`) |
+| POST | `/api/inventario/inventario/{ingreso,merma,ajuste}/` | Vendedor | Registrar ingreso, merma (vencido/dañado) o ajuste de stock con motivo |
 | GET | `/api/inventario/movimientos/` | Vendedor/Admin | Historial de movimientos de stock de la tienda (vendedor) o todas (admin) |
-| POST | `/api/inventario/inventario/ingreso/` | Vendedor | Registrar ingreso `[{producto, cantidad, fecha_vencimiento?, motivo?}]` |
-| POST | `/api/inventario/inventario/merma/` | Vendedor | Registrar merma `[{producto, cantidad, motivo: vencido/dañado, nota?}]` |
+| CRUD | `/api/inventario/stock/` | Administrador | Stock de todas las tiendas |
 | GET | `/api/reportes/panel/` | Administrador | Panel de ventas y pedidos con filtros `desde`, `hasta`, `tienda` |
 | GET | `/api/reportes/exportar/` | Administrador | Exportar reporte en Excel (`formato=xlsx`) o PDF (`formato=pdf`) |
+| GET | `/api/reportes/tienda/` | Vendedor | Reportes de la tienda del vendedor (`dias`) |
 | POST | `/api/reportes/usabilidad/` | Administrador | Generar reporte PDF de pruebas de usabilidad con datos de tiempo por tarea |
 
 ## Pruebas
