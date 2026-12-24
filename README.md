@@ -253,6 +253,6 @@ Las cuentas para la demo están en [Cuentas demo](#cuentas-demo).
 
 ## Flujo de trabajo
 
-- Una rama por historia (por ejemplo `feature/hu04-tiendas-vendedores`) que sale de la rama del sprint.
-- Los cambios entran por pull request revisado por otro integrante, con las pruebas en verde.
-- Una historia está terminada cuando cumple sus criterios de aceptación, tiene pruebas, se ve bien en celular, tablet y computadora, fue revisada y está desplegada.
+- El trabajo se organizó en 20 historias de usuario (HU01 a HU20), listadas en [Avance](#avance); los mensajes de commit indican la historia que implementan.
+- Cada integrante subió sus cambios a `main`; algunas historias se desarrollaron primero en una rama propia (por ejemplo `feature/hu09-hu10-pedidos`).
+- GitHub Actions corre en cada push a `main` y en cada pull request: pruebas del backend sobre PostgreSQL, revisión de migraciones pendientes, lint y compilación del frontend.
