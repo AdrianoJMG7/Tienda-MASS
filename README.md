@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml)
 
-**Demo en línea:** [tiendamass.vercel.app](https://tiendamass.vercel.app). El backend está en el plan gratuito de Render, que se apaga cuando no recibe visitas, así que la primera carga puede tardar hasta un minuto. En la demo puedes entrar como cliente (`cliente@mass.test` / `Cliente1234`) o como vendedor (`vendedor1@mass.test` / `Vendedor1234`); la cuenta de administrador de la demo no es pública. Las cuentas de la sección [Cuentas demo](#cuentas-demo) son para ejecutarlo en local.
+**Demo en línea:** [tiendamass-g7ck.vercel.app](https://tiendamass-g7ck.vercel.app). El backend está en el plan gratuito de Render, que se apaga cuando no recibe visitas, así que la primera carga puede tardar hasta un minuto. En la demo puedes entrar como cliente (`cliente@mass.test` / `Cliente1234`) o como vendedor (`vendedor1@mass.test` / `Vendedor1234`); la cuenta de administrador de la demo no es pública. Las cuentas de la sección [Cuentas demo](#cuentas-demo) son para ejecutarlo en local.
 
 Página web responsiva de compra online con recojo en tienda, ventas en caja e inventario por tienda, con tres roles: administrador, vendedor y cliente.
 
