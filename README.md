@@ -21,7 +21,7 @@ Equipo: Oder, Adriano y Daniel. Ingeniería de Sistemas, Lima 2026.
 
 ## Capturas
 
-Tomadas con los datos de `cargar_demo` y `simular_ventas --dias 30`: los productos, clientes, pedidos y ventas son simulados.
+Tomadas con los datos de `cargar_demo` y `simular_ventas --dias 60`: los productos, clientes, pedidos y ventas son simulados.
 
 Catálogo de la página de inicio, sin sesión iniciada:
 
