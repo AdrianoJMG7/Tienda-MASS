@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianoJMG7/Tienda-MASS/actions/workflows/ci.yml)
 
+**Demo en línea:** [tiendamass.vercel.app](https://tiendamass.vercel.app). El backend está en el plan gratuito de Render, que se apaga cuando no recibe visitas, así que la primera carga puede tardar hasta un minuto. En la demo puedes entrar como cliente (`cliente@mass.test` / `Cliente1234`) o como vendedor (`vendedor1@mass.test` / `Vendedor1234`); la cuenta de administrador de la demo no es pública. Las cuentas de la sección [Cuentas demo](#cuentas-demo) son para ejecutarlo en local.
+
 Página web responsiva de compra online con recojo en tienda, ventas en caja e inventario por tienda, con tres roles: administrador, vendedor y cliente.
 
 > **Propuesta académica con datos simulados.** El proyecto se presenta como propuesta a Tiendas Mass (InRetail) y usa su nombre y colores para la demo, pero no es el sitio oficial ni está afiliado a la empresa, y no contiene información interna. Las tiendas, personas, marcas de productos y cifras son ficticias.
