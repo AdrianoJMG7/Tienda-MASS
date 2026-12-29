@@ -108,7 +108,7 @@ MASS/
 
 ## Pantallas del administrador
 
-Cuenta demo: `admin@mass.test` / `Admin1234`.
+Cuenta para uso local: `admin@mass.test` / `Admin1234`. La cuenta de administrador de la demo en línea no es pública.
 
 | Pantalla | Qué hace |
 |---|---|
